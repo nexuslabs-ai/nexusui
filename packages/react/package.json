@@ -1,0 +1,37 @@
+{
+  "name": "@nexusui-so/react",
+  "version": "0.0.0",
+  "private": true,
+  "description": "NexusUI headless React components, on the @nexusui-so/dom driver layer.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@nexusui-so/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "rm -rf dist",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@nexusui-so/dom": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "axe-core": "^4.14.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0",
+    "vitest-browser-react": "^2.3.0"
+  },
+  "license": "MIT"
+}

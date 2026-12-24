@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "references": [
+    {
+      "path": "./packages/react-ui"
+    }
+  ],
+  "include": [],
+  "exclude": ["node_modules"]
+}

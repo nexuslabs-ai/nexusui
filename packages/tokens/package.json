@@ -1,0 +1,12 @@
+{
+  "name": "@nexusui-so/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "description": "NexusUI design tokens in DTCG format, and the generator that writes each platform's token file.",
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "check": "node scripts/generate.mjs --check"
+  },
+  "license": "MIT"
+}

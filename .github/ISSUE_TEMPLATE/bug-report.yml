@@ -1,0 +1,26 @@
+name: Bug report
+description: Something in NexusUI doesn't work as documented.
+type: Bug
+labels: ['bug', 'status: needs triage']
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you saw and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How to reproduce
+      description: Steps, or a link to a repo that shows the bug.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit and platform
+      description: The commit you used, and your framework or platform.
+    validations:
+      required: true

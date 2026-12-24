@@ -1,0 +1,39 @@
+{
+  "name": "@nexusui-so/eslint-plugin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ESLint rules that enforce NexusUI conventions",
+  "keywords": [
+    "nexusui",
+    "design-system",
+    "eslint",
+    "eslintplugin",
+    "eslint-plugin",
+    "tailwindcss"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./config": "./src/config.js",
+    "./tailwind": "./src/tailwind.js"
+  },
+  "files": [
+    "src"
+  ],
+  "devDependencies": {
+    "eslint-plugin-better-tailwindcss": "^4.7.0"
+  },
+  "peerDependencies": {
+    "eslint-plugin-better-tailwindcss": "^4.7.0"
+  },
+  "peerDependenciesMeta": {
+    "eslint-plugin-better-tailwindcss": {
+      "optional": true
+    }
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,8 @@
+/* @nexusui-so/react-ui styles: Tailwind with the `ui:` prefix, plus the tokens and
+ * utilities generated from packages/tokens/tokens.json. With the prefix,
+ * Tailwind emits each token as an `--ui-*` variable. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme) prefix(ui);
+@import 'tailwindcss/utilities.css' layer(utilities) prefix(ui) source(none);
+@import './tokens.css';
+@source './components';

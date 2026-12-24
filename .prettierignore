@@ -1,0 +1,20 @@
+node_modules
+dist
+.next
+.turbo
+coverage
+storybook-static
+build
+out
+*.min.js
+pnpm-lock.yaml
+package-lock.json
+
+# Auto-generated code — emitted by build scripts; do not reformat
+packages/react-ui/src/tokens.css
+packages/angular-ui/src/tokens.css
+packages/react-native-ui/src/tokens.ts
+**/__generated__/
+
+# Untracked git worktree copies under .claude (full-repo clones, not part of the tree)
+.claude/worktrees/

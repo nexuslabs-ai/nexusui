@@ -1,0 +1,15 @@
+/* Storybook-only stylesheet: the shipped styles, plus the border-box sizing
+ * every host reset provides. NexusUI ships no reset, and components reset the
+ * browser defaults they rely on, so a missing component reset shows here. */
+@layer theme, base, components, utilities;
+@import '../src/index.css';
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+}
+
+@source '.';

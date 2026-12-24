@@ -1,0 +1,24 @@
+{
+  "name": "@nexusui-so/dom",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The NexusUI DOM driver layer: behaviour and DOM mechanics shared by every web framework library.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@nexusui-so/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "rm -rf dist",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "license": "MIT"
+}
