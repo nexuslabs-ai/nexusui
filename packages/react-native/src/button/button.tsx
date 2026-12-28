@@ -1,12 +1,9 @@
 import * as React from 'react';
-import {
-  Pressable,
-  Text,
-  type TextProps,
-  type TextStyle,
-  View,
-  type ViewProps,
-} from 'react-native';
+import { Pressable, Text, type TextStyle, View } from 'react-native';
+
+// Unlike `ViewProps` and `TextProps`, these include `ref`.
+type ViewProps = React.ComponentProps<typeof View>;
+type TextProps = React.ComponentProps<typeof Text>;
 
 interface ButtonContextValue {
   loading: boolean;
