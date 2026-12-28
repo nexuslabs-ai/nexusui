@@ -414,8 +414,9 @@ jobs:
       - build-storybook
       - bundle-size
     steps:
-      - name: Fail on any required-job failure or cancellation
-        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+      - name: Fail unless every required job passed
+        env:
+          JOBS: ${{ toJSON(needs) }}
         run: |
-          echo "::error::One or more required jobs failed or were cancelled."
-          exit 1
+          jq 'map_values(.result)' <<< "$JOBS"
+          jq -e 'all(.[]; .result == "success")' <<< "$JOBS"

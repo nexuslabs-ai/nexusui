@@ -6,7 +6,10 @@ cd "$(dirname "$0")/.."
 # The simulator that ships with the selected Xcode.
 IOS_VERSION=$(xcrun --sdk iphonesimulator --show-sdk-version)
 export IOS_VERSION
-simulator=$(xcrun simctl list devices "iOS $IOS_VERSION" | sed -n 's/^ *iPhone 17 (\([0-9A-F-]*\)).*/\1/p')
+
+# A new simulator each time, because Harness keeps an app that is already installed.
+xcrun simctl delete NexusTestApp 2>/dev/null || true
+simulator=$(xcrun simctl create NexusTestApp 'iPhone 17' "iOS$IOS_VERSION")
 
 # React Native's frameworks and generated sources aren't committed.
 (cd test/app/ios && npx react-native spm update --yes)
@@ -19,9 +22,9 @@ xcodebuild build -quiet \
   -destination "id=$simulator" \
   -derivedDataPath "$derived_data"
 
-# Harness keeps an app that is already installed, even an old build.
-xcrun simctl bootstatus "$simulator" -b
-xcrun simctl install "$simulator" "$derived_data/Build/Products/Debug-iphonesimulator/NexusTestApp.app"
-
-npx react-native-harness --harnessRunner ios \
+# Only on CI, and only in a simulator it starts itself, does Harness turn off
+# the iOS services that slow the tests down.
+export CI=true
+HARNESS_APP_PATH=$derived_data/Build/Products/Debug-iphonesimulator/NexusTestApp.app \
+  npx react-native-harness --harnessRunner ios \
   --testPathIgnorePatterns '\.android\.test\.tsx$'

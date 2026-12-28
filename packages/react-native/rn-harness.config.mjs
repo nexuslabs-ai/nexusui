@@ -15,7 +15,10 @@ export default {
   runners: [
     applePlatform({
       name: 'ios',
-      device: appleSimulator('iPhone 17', process.env.IOS_VERSION ?? ''),
+      // `scripts/test-ios.sh` creates this simulator.
+      device: appleSimulator('NexusTestApp', process.env.IOS_VERSION ?? '', {
+        slimOnCI: true,
+      }),
       bundleId,
     }),
     androidPlatform({
