@@ -85,6 +85,8 @@ make verify       # the full gate: lint + format check + typecheck + tests
 
 The pre-commit hook already formats and `ui:`-lints staged files, so you rarely format by hand (`pnpm format` does a full-tree pass if you want one).
 
+`make verify` leaves out the React Native tests, because they need Xcode and the Android SDK. CI runs them. After changing `@nexusui-so/react-native`, [run them yourself](#running-tests).
+
 CI doesn't build the SwiftUI or Compose packages. After changing one, build it yourself:
 
 - `swift build --package-path packages/swiftui` builds for macOS only.
@@ -122,6 +124,15 @@ and WebKit, never in jsdom. A component
 has two files: `button.test.tsx` for how a developer uses it, and
 `button.a11y.test.tsx` for the person using the finished app.
 
+`@nexusui-so/react-native` has the same two files per component. They run on an
+iPhone simulator and an Android emulator with
+[React Native Harness](https://react-native-harness.dev), inside the app in
+`packages/react-native/test/app`. A few things differ from the web:
+
+- Find a part by its `testID`. [`test/view.ts`](packages/react-native/test/view.ts) checks what a person can see and what a screen reader is given, which the app reads from the native view.
+- A test that only makes sense on Android goes in `button.a11y.android.test.tsx`.
+- The first Android run downloads a system image and creates the emulator, so it takes a few minutes longer.
+
 Two kinds of unit test exist as well, both under the `unit` project:
 the NexusUI `cn` merge (`packages/react-ui/src/lib/utils.test.ts`) and the ESLint
 plugin's rules (`packages/eslint-plugin/__tests__`). Repo scripts and hooks have no tests of
@@ -132,15 +143,17 @@ What earns a test, and how to write one, is in
 
 ### Running tests
 
-`make verify` runs the whole suite (plus lint / typecheck / audits). To run or debug tests directly:
+`make verify` runs everything here except the React Native tests, plus lint, format and typecheck. To run or debug tests directly:
 
-| Command                  | What it does                                                                       |
-| ------------------------ | ---------------------------------------------------------------------------------- |
-| `pnpm test`              | every vitest project — `unit`, `storybook` and the headless packages               |
-| `pnpm test:unit`         | unit only — `cn` merge, ESLint rules                                               |
-| `pnpm test:headless`     | `@nexusui-so/dom`, `@nexusui-so/react` and `@nexusui-so/angular` in three browsers |
-| `pnpm test:storybook`    | every story's play function in a real browser                                      |
-| `pnpm test:storybook:ui` | **debugger** — Vitest's interactive UI when a play function fails                  |
+| Command                          | What it does                                                                       |
+| -------------------------------- | ---------------------------------------------------------------------------------- |
+| `pnpm test`                      | every vitest project — `unit`, `storybook` and the headless packages               |
+| `pnpm test:unit`                 | unit only — `cn` merge, ESLint rules                                               |
+| `pnpm test:headless`             | `@nexusui-so/dom`, `@nexusui-so/react` and `@nexusui-so/angular` in three browsers |
+| `pnpm test:react-native:ios`     | `@nexusui-so/react-native` on an iPhone simulator                                  |
+| `pnpm test:react-native:android` | `@nexusui-so/react-native` on an Android emulator                                  |
+| `pnpm test:storybook`            | every story's play function in a real browser                                      |
+| `pnpm test:storybook:ui`         | **debugger** — Vitest's interactive UI when a play function fails                  |
 
 The first storybook-project run launches Storybook in the background — the cold start takes a few extra seconds.
 

@@ -19,6 +19,7 @@ storybook-static
 
 # Testing
 coverage
+.harness
 
 # Environment
 .env

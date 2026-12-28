@@ -12,6 +12,8 @@
     "test:watch": "vitest",
     "test:unit": "vitest run --project=unit",
     "test:headless": "pnpm --filter \"./packages/{dom,react,angular}\" --no-bail test",
+    "test:react-native:ios": "pnpm --filter @nexusui-so/react-native test:ios",
+    "test:react-native:android": "pnpm --filter @nexusui-so/react-native test:android",
     "typecheck:dist": "pnpm --filter @nexusui-so/react-ui typecheck:dist",
     "test:storybook": "vitest run --project=storybook",
     "test:storybook:watch": "vitest --project=storybook",

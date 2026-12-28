@@ -1,0 +1,35 @@
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+// pnpm hoists every package to the repo's node_modules.
+def nodeModules = "../../../../../../node_modules"
+
+react {
+    root = file("../../../..")
+    entryFile = file("../../index.js")
+    reactNativeDir = file("$nodeModules/react-native")
+    codegenDir = file("$nodeModules/@react-native/codegen")
+    cliFile = file("$nodeModules/react-native/cli.js")
+    autolinkLibrariesWithApp()
+}
+
+android {
+    namespace "so.nexusui.testapp"
+    ndkVersion rootProject.ext.ndkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    compileSdk rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        applicationId "so.nexusui.testapp"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "1.0"
+    }
+}
+
+dependencies {
+    implementation("com.facebook.react:react-android")
+    implementation("com.facebook.react:hermes-android")
+}

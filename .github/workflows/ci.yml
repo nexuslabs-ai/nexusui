@@ -325,6 +325,70 @@ jobs:
         run: pnpm size-limit
 
   # ============================================
+  # React Native Package Jobs
+  # ============================================
+
+  test-react-native-ios:
+    name: React Native iOS Tests
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run tests on an iPhone simulator
+        run: pnpm test:react-native:ios
+
+  test-react-native-android:
+    name: React Native Android Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # The Android emulator needs hardware acceleration.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run tests on an Android emulator
+        run: pnpm test:react-native:android
+
+  # ============================================
   # Aggregator — the single required status check
   # ============================================
   # Runs unconditionally so a status always lands for branch protection. No
@@ -345,6 +409,8 @@ jobs:
       - test-unit
       - test-headless
       - test-react
+      - test-react-native-ios
+      - test-react-native-android
       - build-storybook
       - bundle-size
     steps:

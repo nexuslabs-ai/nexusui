@@ -15,6 +15,11 @@ packages/react-ui/src/tokens.css
 packages/angular-ui/src/tokens.css
 packages/react-native-ui/src/tokens.ts
 **/__generated__/
+packages/react-native/test/app/ios/**/.spm-injected.json
+
+# Native build output and test caches
+.cxx
+.harness
 
 # Untracked git worktree copies under .claude (full-repo clones, not part of the tree)
 .claude/worktrees/

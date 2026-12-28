@@ -7,6 +7,8 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "test:android": "scripts/test-android.sh",
+    "test:ios": "scripts/test-ios.sh",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
@@ -14,9 +16,17 @@
     "react-native": ">=0.89.0"
   },
   "devDependencies": {
+    "@react-native-community/cli": "21.1.2",
+    "@react-native-harness/platform-android": "1.7.0",
+    "@react-native-harness/platform-apple": "1.7.0",
+    "@react-native-harness/ui": "1.7.0",
+    "@react-native/babel-preset": "0.89.0",
+    "@react-native/community-cli-plugin": "0.89.0",
+    "@react-native/metro-config": "0.89.0",
     "@types/react": "^19.2.7",
     "react": "^19.3.1",
     "react-native": "0.89.0",
+    "react-native-harness": "1.7.0",
     "typescript": "^5.9.3"
   },
   "license": "MIT"
