@@ -97,7 +97,8 @@ public enum ButtonPrimitive {
     }
 
     public var body: some View {
-      content
+      // One row, or SwiftUI repeats the whole name for each view in `content`.
+      HStack { content }
         .frame(width: iconOnly ? 0 : nil, height: iconOnly ? 0 : nil)
         .opacity(loading || iconOnly ? 0 : 1)
         // SwiftUI drops a transparent view from the button's name.
