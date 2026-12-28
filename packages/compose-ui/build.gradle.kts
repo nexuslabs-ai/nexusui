@@ -4,12 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "so.nexusui"
+    namespace = "so.nexusui.ui"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig { minSdk = 23 }
 }
 
 dependencies {
-    api(platform(libs.compose.bom))
-    api(libs.compose.foundation)
+    api("so.nexusui:nexus")
 }

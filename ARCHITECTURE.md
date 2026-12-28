@@ -130,11 +130,11 @@ component's look stays in its own file.
 
 ## Packages
 
-| Layer             | DOM                                              | React Native                  | SwiftUI       | Compose       |
-| ----------------- | ------------------------------------------------ | ----------------------------- | ------------- | ------------- |
-| Driver layer      | `@nexusui-so/dom`                                | `@nexusui-so/react-native`    | `Nexus`       | `:nexus`      |
-| Headless library  | `@nexusui-so/react`, `@nexusui-so/angular`       | In the driver package         | In the driver | In the driver |
-| Styled components | `@nexusui-so/react-ui`, `@nexusui-so/angular-ui` | `@nexusui-so/react-native-ui` | `NexusUI`     | `:nexus-ui`   |
+| Layer             | DOM                                              | React Native                  | SwiftUI       | Compose            |
+| ----------------- | ------------------------------------------------ | ----------------------------- | ------------- | ------------------ |
+| Driver layer      | `@nexusui-so/dom`                                | `@nexusui-so/react-native`    | `Nexus`       | `so.nexusui:nexus` |
+| Headless library  | `@nexusui-so/react`, `@nexusui-so/angular`       | In the driver package         | In the driver | In the driver      |
+| Styled components | `@nexusui-so/react-ui`, `@nexusui-so/angular-ui` | `@nexusui-so/react-native-ui` | `NexusUI`     | `nexus-ui`         |
 
 ## Rules
 

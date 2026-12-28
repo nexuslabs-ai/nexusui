@@ -12,13 +12,13 @@ Every component has one design, written natively for each platform in that platf
 - **Headless libraries** give you the behaviour and accessibility, with no styling.
 - **Styled components** are files you copy into your app and own.
 
-| Platform        | Headless                       | Styled                            |
-| --------------- | ------------------------------ | --------------------------------- |
-| React           | `packages/react`               | `packages/react-ui`               |
-| Angular         | `packages/angular`             | `packages/angular-ui`             |
-| React Native    | `packages/react-native`        | `packages/react-native-ui`        |
-| SwiftUI         | `Nexus` in `packages/swiftui`  | `NexusUI` in `packages/swiftui`   |
-| Jetpack Compose | `:nexus` in `packages/compose` | `:nexus-ui` in `packages/compose` |
+| Platform        | Headless                | Styled                     |
+| --------------- | ----------------------- | -------------------------- |
+| React           | `packages/react`        | `packages/react-ui`        |
+| Angular         | `packages/angular`      | `packages/angular-ui`      |
+| React Native    | `packages/react-native` | `packages/react-native-ui` |
+| SwiftUI         | `packages/swiftui`      | `packages/swiftui-ui`      |
+| Jetpack Compose | `packages/compose`      | `packages/compose-ui`      |
 
 [ARCHITECTURE.md](ARCHITECTURE.md) explains how the layers fit together, and which platforms come next.
 

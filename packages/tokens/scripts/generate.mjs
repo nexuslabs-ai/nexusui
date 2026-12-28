@@ -354,11 +354,8 @@ const OUTPUTS = [
   ['packages/react-ui/src/tokens.css', css],
   ['packages/angular-ui/src/tokens.css', css],
   ['packages/react-native-ui/src/tokens.ts', typescript],
-  ['packages/swiftui/Sources/NexusUI/Tokens.swift', swift],
-  [
-    'packages/compose/nexus-ui/src/main/kotlin/so/nexusui/ui/Tokens.kt',
-    kotlin,
-  ],
+  ['packages/swiftui-ui/Sources/NexusUI/Tokens.swift', swift],
+  ['packages/compose-ui/src/main/kotlin/so/nexusui/ui/Tokens.kt', kotlin],
 ];
 
 let stale = 0;

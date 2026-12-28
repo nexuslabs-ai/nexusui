@@ -51,8 +51,10 @@ Each layer is described in [`ARCHITECTURE.md`](ARCHITECTURE.md).
 | `packages/angular-ui`      | `@nexusui-so/angular-ui`: the styled Angular components, spartan helm-style                                                           |
 | `packages/react-native`    | `@nexusui-so/react-native`: the React Native driver layer and headless parts                                                          |
 | `packages/react-native-ui` | `@nexusui-so/react-native-ui`: the styled React Native components                                                                     |
-| `packages/swiftui`         | A Swift package: `Nexus` (driver layer and headless parts) and `NexusUI` (styled)                                                     |
-| `packages/compose`         | Android libraries in one Gradle build: `:nexus` (driver layer and headless parts) and `:nexus-ui` (styled)                            |
+| `packages/swiftui`         | `Nexus`: a Swift package with the SwiftUI driver layer and headless parts                                                             |
+| `packages/swiftui-ui`      | `NexusUI`: a Swift package with the styled SwiftUI components                                                                         |
+| `packages/compose`         | `so.nexusui:nexus`: an Android library with the Compose driver layer and headless parts                                               |
+| `packages/compose-ui`      | `nexus-ui`: an Android library with the styled Compose components                                                                     |
 | `packages/eslint-plugin`   | `@nexusui-so/eslint-plugin`: the rules that enforce NexusUI conventions                                                               |
 | `docs-mcp`                 | The docs-MCP server image (see [AI Documentation MCP](#ai-documentation-mcp-nxds-docs-mcp))                                           |
 
@@ -87,10 +89,10 @@ The pre-commit hook already formats and `ui:`-lints staged files, so you rarely 
 
 `make verify` leaves out the React Native tests, because they need Xcode and the Android SDK. CI runs them. After changing `@nexusui-so/react-native`, [run them yourself](#running-tests).
 
-CI doesn't build the SwiftUI or Compose packages. After changing one, build it yourself:
+CI doesn't build the SwiftUI or Compose packages. After changing one, build its styled package, which builds the headless one too:
 
-- `swift build --package-path packages/swiftui` builds for macOS only.
-- `./gradlew assembleDebug` in `packages/compose` needs a JDK and the Android SDK (see [Prerequisites](#prerequisites)).
+- `swift build --package-path packages/swiftui-ui` builds for macOS only.
+- `./gradlew assembleDebug` in `packages/compose-ui` needs a JDK and the Android SDK (see [Prerequisites](#prerequisites)).
 
 ## Make targets
 
