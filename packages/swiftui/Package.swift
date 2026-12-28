@@ -6,5 +6,8 @@ let package = Package(
   name: "Nexus",
   platforms: [.iOS(.v26), .macOS(.v26), .watchOS(.v26), .tvOS(.v26), .visionOS(.v26)],
   products: [.library(name: "Nexus", targets: ["Nexus"])],
-  targets: [.target(name: "Nexus")]
+  targets: [
+    .target(name: "Nexus"),
+    .testTarget(name: "NexusTests", dependencies: ["Nexus"]),
+  ]
 )

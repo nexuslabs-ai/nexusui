@@ -25,7 +25,7 @@ AI tools are welcome. The agents, skills and rules in `.claude/` are for Claude 
 - **Node** ≥ 22.18 (see `.nvmrc`)
 - **pnpm** — pinned via `packageManager` in `package.json` (`pnpm@10.12.1`)
 - **Docker Desktop** — optional, for the docs-MCP server only
-- **Xcode** ≥ 26 on macOS 26, with the iOS, tvOS and watchOS simulators — for the SwiftUI and React Native tests only
+- **Xcode** ≥ 26 on macOS 26, with the iOS, tvOS and visionOS simulators — for the SwiftUI and React Native tests only
 - **JDK** ≥ 17 and the **Android SDK**, with `ANDROID_HOME` set — for the Compose and React Native tests only
 
 ## Setup
@@ -87,12 +87,11 @@ make verify       # the full gate: lint + format check + typecheck + tests
 
 The pre-commit hook already formats and `ui:`-lints staged files, so you rarely format by hand (`pnpm format` does a full-tree pass if you want one).
 
-`make verify` leaves out the React Native tests, because they need Xcode and the Android SDK. CI runs them. After changing `@nexusui-so/react-native`, [run them yourself](#running-tests).
+`make verify` leaves out the React Native and SwiftUI tests, because they need Xcode and the Android SDK. CI runs them. After changing `@nexusui-so/react-native` or `Nexus`, [run them yourself](#running-tests).
 
-CI doesn't build the SwiftUI or Compose packages. After changing one, build its styled package, which builds the headless one too:
+After changing `NexusUI`, run `packages/swiftui-ui/scripts/build.sh`. It builds both SwiftUI packages for every Apple platform, as CI does.
 
-- `swift build --package-path packages/swiftui-ui` builds for macOS only.
-- `./gradlew assembleDebug` in `packages/compose-ui` needs a JDK and the Android SDK (see [Prerequisites](#prerequisites)).
+CI doesn't build the Compose packages. After changing one, run `./gradlew assembleDebug` in `packages/compose-ui`, which builds the headless one too. It needs a JDK and the Android SDK (see [Prerequisites](#prerequisites)).
 
 ## Make targets
 
@@ -135,6 +134,15 @@ iPhone simulator and an Android emulator with
 - A test that only makes sense on Android goes in `button.a11y.android.test.tsx`.
 - The first Android run downloads a system image and creates the emulator, so it takes a few minutes longer.
 
+`Nexus` uses [Swift Testing](https://developer.apple.com/documentation/testing),
+in `packages/swiftui/Tests`. Its two files per component are `ButtonTests.swift`
+and `ButtonAccessibilityTests.swift`. They run on a Mac and on iPhone, Apple TV and
+Apple Vision Pro simulators, with no test app:
+
+- [`Screen`](packages/swiftui/Tests/NexusTests/Screen.swift) shows a view in a real window, presses it, and gives what a person sees and what assistive technology is told.
+- Put each suite inside `ScreenTests`, so that tests run one at a time.
+- Give a part a `Swatch` colour to check that it shows, and how wide it is.
+
 Two kinds of unit test exist as well, both under the `unit` project:
 the NexusUI `cn` merge (`packages/react-ui/src/lib/utils.test.ts`) and the ESLint
 plugin's rules (`packages/eslint-plugin/__tests__`). Repo scripts and hooks have no tests of
@@ -145,17 +153,19 @@ What earns a test, and how to write one, is in
 
 ### Running tests
 
-`make verify` runs everything here except the React Native tests, plus lint, format and typecheck. To run or debug tests directly:
+`make verify` runs everything here except the React Native and SwiftUI tests, plus lint, format and typecheck. To run or debug tests directly:
 
-| Command                          | What it does                                                                       |
-| -------------------------------- | ---------------------------------------------------------------------------------- |
-| `pnpm test`                      | every vitest project — `unit`, `storybook` and the headless packages               |
-| `pnpm test:unit`                 | unit only — `cn` merge, ESLint rules                                               |
-| `pnpm test:headless`             | `@nexusui-so/dom`, `@nexusui-so/react` and `@nexusui-so/angular` in three browsers |
-| `pnpm test:react-native:ios`     | `@nexusui-so/react-native` on an iPhone simulator                                  |
-| `pnpm test:react-native:android` | `@nexusui-so/react-native` on an Android emulator                                  |
-| `pnpm test:storybook`            | every story's play function in a real browser                                      |
-| `pnpm test:storybook:ui`         | **debugger** — Vitest's interactive UI when a play function fails                  |
+| Command                                      | What it does                                                                       |
+| -------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `pnpm test`                                  | every vitest project — `unit`, `storybook` and the headless packages               |
+| `pnpm test:unit`                             | unit only — `cn` merge, ESLint rules                                               |
+| `pnpm test:headless`                         | `@nexusui-so/dom`, `@nexusui-so/react` and `@nexusui-so/angular` in three browsers |
+| `pnpm test:react-native:ios`                 | `@nexusui-so/react-native` on an iPhone simulator                                  |
+| `pnpm test:react-native:android`             | `@nexusui-so/react-native` on an Android emulator                                  |
+| `pnpm test:swiftui`                          | `Nexus` on a Mac and on iPhone, Apple TV and Apple Vision Pro simulators           |
+| `swift test --package-path packages/swiftui` | `Nexus` on a Mac only, in seconds                                                  |
+| `pnpm test:storybook`                        | every story's play function in a real browser                                      |
+| `pnpm test:storybook:ui`                     | **debugger** — Vitest's interactive UI when a play function fails                  |
 
 The first storybook-project run launches Storybook in the background — the cold start takes a few extra seconds.
 

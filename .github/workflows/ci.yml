@@ -389,11 +389,27 @@ jobs:
         run: pnpm test:react-native:android
 
   # ============================================
+  # SwiftUI Package Jobs
+  # ============================================
+
+  test-swiftui:
+    name: SwiftUI Tests
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build for every Apple platform
+        run: packages/swiftui-ui/scripts/build.sh
+
+      - name: Run tests on a Mac and on simulators
+        run: packages/swiftui/scripts/test.sh
+
+  # ============================================
   # Aggregator — the single required status check
   # ============================================
-  # Runs unconditionally so a status always lands for branch protection. No
-  # upstream job is gated, so none can skip; only `failure` and `cancelled`
-  # propagate.
+  # Runs unconditionally so a status always lands for branch protection. Anything
+  # but success in a required job fails it.
   #
   # Contract: every required job must appear in `needs:` below — otherwise its
   # failure won't propagate through the aggregator.
@@ -411,6 +427,7 @@ jobs:
       - test-react
       - test-react-native-ios
       - test-react-native-android
+      - test-swiftui
       - build-storybook
       - bundle-size
     steps:
