@@ -1,7 +1,5 @@
-import SwiftUI
-
 #if os(macOS)
-  import AppKit
+  import SwiftUI
 
   @MainActor
   final class PlatformWindow {
@@ -24,10 +22,12 @@ import SwiftUI
       window.orderFrontRegardless()
     }
 
-    var layer: CALayer { content.layer! }
-
     /// The first element is the view that holds everything, which nobody hears about.
     var nodes: [NSObject] { Array(content.reachable.dropFirst()) }
+
+    func draw(in context: CGContext) {
+      content.layer!.render(in: context)
+    }
 
     func press(_ node: NSObject) {
       sendMouse(.leftMouseDown, to: node)
@@ -59,58 +59,6 @@ import SwiftUI
       let children = value(forKey: "accessibilityChildren") as? [NSObject] ?? []
       let isElement = value(forKey: "accessibilityElement") as? Bool == true
       return (isElement ? [self] : []) + children.flatMap(\.reachable)
-    }
-  }
-#else
-  import UIKit
-
-  @MainActor
-  final class PlatformWindow {
-    private let window = UIWindow()
-    private let content: UIView
-
-    init(showing view: some View, size: CGSize) {
-      Self.turnOnAccessibility
-      let controller = UIHostingController(rootView: view)
-      content = controller.view
-      window.frame = CGRect(origin: .zero, size: size)
-      window.rootViewController = controller
-      window.makeKeyAndVisible()
-    }
-
-    /// SwiftUI describes a view to assistive technology only while this is on, and
-    /// Apple has no public way to turn it on.
-    private static let turnOnAccessibility: Void = {
-      let library = dlopen("/usr/lib/libAccessibility.dylib", RTLD_NOW)
-      guard let function = dlsym(library, "_AXSSetAutomationEnabled") else {
-        fatalError("This version of the system has no _AXSSetAutomationEnabled.")
-      }
-      unsafeBitCast(function, to: (@convention(c) (Int32) -> Void).self)(1)
-    }()
-
-    var layer: CALayer { window.layer }
-
-    var nodes: [NSObject] { content.reachable }
-
-    /// Presses the way VoiceOver does, because a test can't make a touch.
-    func press(_ node: NSObject) {
-      _ = node.accessibilityActivate()
-    }
-  }
-
-  @MainActor
-  extension NSObject {
-    var element: Element {
-      Element(
-        name: accessibilityLabel,
-        value: accessibilityValue,
-        isButton: accessibilityTraits.contains(.button),
-        isDisabled: accessibilityTraits.contains(.notEnabled))
-    }
-
-    fileprivate var reachable: [NSObject] {
-      let children = accessibilityElements as? [NSObject] ?? (self as? UIView)?.subviews ?? []
-      return (isAccessibilityElement ? [self] : []) + children.flatMap { $0.reachable }
     }
   }
 #endif

@@ -25,7 +25,7 @@ AI tools are welcome. The agents, skills and rules in `.claude/` are for Claude 
 - **Node** ≥ 22.18 (see `.nvmrc`)
 - **pnpm** — pinned via `packageManager` in `package.json` (`pnpm@10.12.1`)
 - **Docker Desktop** — optional, for the docs-MCP server only
-- **Xcode** ≥ 26 on macOS 26, with the iOS, tvOS and visionOS simulators — for the SwiftUI and React Native tests only
+- **Xcode** ≥ 26 on macOS 26, with the iOS, tvOS, visionOS and watchOS simulators — for the SwiftUI and React Native tests only
 - **JDK** ≥ 17 and the **Android SDK**, with `ANDROID_HOME` set — for the Compose and React Native tests only
 
 ## Setup
@@ -137,9 +137,12 @@ iPhone and an iPad simulator, and an Android emulator, with
 `Nexus` uses [Swift Testing](https://developer.apple.com/documentation/testing),
 in `packages/swiftui/Tests`. Its two files per component are `ButtonTests.swift`
 and `ButtonAccessibilityTests.swift`. They run on a Mac and on iPhone, iPad, Apple
-TV and Apple Vision Pro simulators, with no test app:
+TV, Apple Vision Pro and Apple Watch simulators, inside one empty app in
+`packages/swiftui/Tests/App`:
 
-- [`Screen`](packages/swiftui/Tests/NexusTests/Screen.swift) shows a view in a real window, presses it, and gives what a person sees and what assistive technology is told.
+- To run or debug a test in Xcode, open `packages/swiftui/Tests/App/TestApp.xcodeproj`.
+- [`Screen`](packages/swiftui/Tests/NexusTests/Screen.swift) shows a view on a real screen, presses it, and gives what a person sees and what assistive technology is told. If platforms do the same thing in different ways, `Screen` hides the difference.
+- A test runs on every platform. Only behaviour that some platforms don't have goes in a file of its own, such as `DialogTests+Mac.swift`, inside `#if os(macOS)`.
 - Put each suite inside `ScreenTests`, so that tests run one at a time.
 - Give a part a `Swatch` colour to check that it shows, and how wide it is.
 
@@ -155,17 +158,17 @@ What earns a test, and how to write one, is in
 
 `make verify` runs everything here except the React Native and SwiftUI tests, plus lint, format and typecheck. To run or debug tests directly:
 
-| Command                                      | What it does                                                                       |
-| -------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `pnpm test`                                  | every vitest project — `unit`, `storybook` and the headless packages               |
-| `pnpm test:unit`                             | unit only — `cn` merge, ESLint rules                                               |
-| `pnpm test:headless`                         | `@nexusui-so/dom`, `@nexusui-so/react` and `@nexusui-so/angular` in three browsers |
-| `pnpm test:react-native:ios`                 | `@nexusui-so/react-native` on iPhone and iPad simulators                           |
-| `pnpm test:react-native:android`             | `@nexusui-so/react-native` on an Android emulator                                  |
-| `pnpm test:swiftui`                          | `Nexus` on a Mac and on iPhone, iPad, Apple TV and Apple Vision Pro simulators     |
-| `swift test --package-path packages/swiftui` | `Nexus` on a Mac only, in seconds                                                  |
-| `pnpm test:storybook`                        | every story's play function in a real browser                                      |
-| `pnpm test:storybook:ui`                     | **debugger** — Vitest's interactive UI when a play function fails                  |
+| Command                          | What it does                                                                                |
+| -------------------------------- | ------------------------------------------------------------------------------------------- |
+| `pnpm test`                      | every vitest project — `unit`, `storybook` and the headless packages                        |
+| `pnpm test:unit`                 | unit only — `cn` merge, ESLint rules                                                        |
+| `pnpm test:headless`             | `@nexusui-so/dom`, `@nexusui-so/react` and `@nexusui-so/angular` in three browsers          |
+| `pnpm test:react-native:ios`     | `@nexusui-so/react-native` on iPhone and iPad simulators                                    |
+| `pnpm test:react-native:android` | `@nexusui-so/react-native` on an Android emulator                                           |
+| `pnpm test:swiftui`              | `Nexus` on a Mac and on iPhone, iPad, Apple TV, Apple Vision Pro and Apple Watch simulators |
+| `pnpm test:swiftui mac`          | `Nexus` on a Mac only, in seconds; or name `iphone`, `ipad`, `tv`, `vision`, `watch`        |
+| `pnpm test:storybook`            | every story's play function in a real browser                                               |
+| `pnpm test:storybook:ui`         | **debugger** — Vitest's interactive UI when a play function fails                           |
 
 The first storybook-project run launches Storybook in the background — the cold start takes a few extra seconds.
 

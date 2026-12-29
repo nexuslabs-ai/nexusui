@@ -152,8 +152,7 @@ component's look stays in its own file.
 5. **Every library is tested on its first targets.** Tests run where the
    library ships: a real browser, a Mac, an Apple simulator, an Android emulator.
    A stand-in doesn't count, such as Node with mocked native views or a desktop
-   build of a mobile toolkit. Apple Watch is the exception: `Nexus` is only built
-   for it, because a test there can't show a view without a separate app.
+   build of a mobile toolkit.
 6. **Driver layers and headless libraries use no third-party code.** They
    depend only on their platform and framework. Radix and Base UI are source to
    read, not packages to install.

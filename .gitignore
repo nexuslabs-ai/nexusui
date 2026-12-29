@@ -10,9 +10,10 @@ build
 out
 storybook-static
 
-# Swift Package Manager
+# Swift and Xcode
 .build
 .swiftpm
+xcuserdata
 
 # Turbo
 .turbo

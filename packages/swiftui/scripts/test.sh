@@ -1,20 +1,29 @@
 #!/bin/sh
-# Runs the tests on this Mac, then on iPhone, iPad, Apple TV and Apple Vision Pro simulators.
+# Runs the tests on every Apple platform, or only on the ones named, such as `test.sh mac watch`.
 set -eu
 cd "$(dirname "$0")/.."
-
-swift test
 
 # The first simulator of a device, on the version that ships with the selected Xcode.
 simulator() {
   version=$(xcrun --sdk "$3" --show-sdk-version)
   xcrun simctl list devices available "$2 $version" |
-    sed -n "s/^ *$1.*(\([0-9A-F-]\{36\}\)).*/\1/p" | head -1
+    sed -n "s/^ *$1.*(\([0-9A-F-]\{36\}\)).*/id=\1/p" | head -1
+}
+
+destination() {
+  case $1 in
+    mac) echo 'platform=macOS' ;;
+    iphone) simulator iPhone iOS iphonesimulator ;;
+    ipad) simulator iPad iOS iphonesimulator ;;
+    tv) simulator 'Apple TV' tvOS appletvsimulator ;;
+    vision) simulator 'Apple Vision' visionOS xrsimulator ;;
+    watch) simulator 'Apple Watch' watchOS watchsimulator ;;
+  esac
 }
 
 # One at a time, because several simulators at once can overload a computer.
-xcodebuild test -scheme Nexus -disable-concurrent-destination-testing \
-  -destination "id=$(simulator iPhone iOS iphonesimulator)" \
-  -destination "id=$(simulator iPad iOS iphonesimulator)" \
-  -destination "id=$(simulator 'Apple TV' tvOS appletvsimulator)" \
-  -destination "id=$(simulator 'Apple Vision' visionOS xrsimulator)"
+for platform in ${*:-mac iphone ipad tv vision watch}; do
+  echo "Testing on $platform"
+  xcodebuild test -project Tests/App/TestApp.xcodeproj -scheme TestApp \
+    -destination "$(destination "$platform")"
+done

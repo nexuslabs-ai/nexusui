@@ -66,7 +66,7 @@ final class Screen {
       space: CGColorSpace(name: CGColorSpace.sRGB)!,
       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
         | CGBitmapInfo.byteOrder32Little.rawValue)!
-    window.layer.render(in: context)
+    window.draw(in: context)
 
     var columns: [Swatch: Set<Int>] = [:]
     for (index, pixel) in pixels.enumerated() {
