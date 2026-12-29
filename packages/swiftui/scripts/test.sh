@@ -21,9 +21,14 @@ destination() {
   esac
 }
 
-# One at a time, because several simulators at once can overload a computer.
-for platform in ${*:-mac iphone ipad tv vision watch}; do
-  echo "Testing on $platform"
-  xcodebuild test -project Tests/App/TestApp.xcodeproj -scheme TestApp \
-    -destination "$(destination "$platform")"
+platforms=${*:-mac iphone ipad tv vision watch}
+
+# Replaces the script's arguments with a destination for each platform.
+set --
+for platform in $platforms; do
+  set -- "$@" -destination "$(destination "$platform")"
 done
+
+# One at a time, because several simulators at once can overload a computer.
+xcodebuild test -project Tests/App/TestApp.xcodeproj -scheme TestApp \
+  -disable-concurrent-destination-testing "$@"
