@@ -126,7 +126,7 @@ has two files: `button.test.tsx` for how a developer uses it, and
 `button.a11y.test.tsx` for the person using the finished app.
 
 `@nexusui-so/react-native` has the same two files per component. They run on an
-iPhone simulator and an Android emulator with
+iPhone and an iPad simulator, and an Android emulator, with
 [React Native Harness](https://react-native-harness.dev), inside the app in
 `packages/react-native/test/app`. A few things differ from the web:
 
@@ -136,8 +136,8 @@ iPhone simulator and an Android emulator with
 
 `Nexus` uses [Swift Testing](https://developer.apple.com/documentation/testing),
 in `packages/swiftui/Tests`. Its two files per component are `ButtonTests.swift`
-and `ButtonAccessibilityTests.swift`. They run on a Mac and on iPhone, Apple TV and
-Apple Vision Pro simulators, with no test app:
+and `ButtonAccessibilityTests.swift`. They run on a Mac and on iPhone, iPad, Apple
+TV and Apple Vision Pro simulators, with no test app:
 
 - [`Screen`](packages/swiftui/Tests/NexusTests/Screen.swift) shows a view in a real window, presses it, and gives what a person sees and what assistive technology is told.
 - Put each suite inside `ScreenTests`, so that tests run one at a time.
@@ -160,9 +160,9 @@ What earns a test, and how to write one, is in
 | `pnpm test`                                  | every vitest project — `unit`, `storybook` and the headless packages               |
 | `pnpm test:unit`                             | unit only — `cn` merge, ESLint rules                                               |
 | `pnpm test:headless`                         | `@nexusui-so/dom`, `@nexusui-so/react` and `@nexusui-so/angular` in three browsers |
-| `pnpm test:react-native:ios`                 | `@nexusui-so/react-native` on an iPhone simulator                                  |
+| `pnpm test:react-native:ios`                 | `@nexusui-so/react-native` on iPhone and iPad simulators                           |
 | `pnpm test:react-native:android`             | `@nexusui-so/react-native` on an Android emulator                                  |
-| `pnpm test:swiftui`                          | `Nexus` on a Mac and on iPhone, Apple TV and Apple Vision Pro simulators           |
+| `pnpm test:swiftui`                          | `Nexus` on a Mac and on iPhone, iPad, Apple TV and Apple Vision Pro simulators     |
 | `swift test --package-path packages/swiftui` | `Nexus` on a Mac only, in seconds                                                  |
 | `pnpm test:storybook`                        | every story's play function in a real browser                                      |
 | `pnpm test:storybook:ui`                     | **debugger** — Vitest's interactive UI when a play function fails                  |
