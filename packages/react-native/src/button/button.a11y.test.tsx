@@ -55,3 +55,27 @@ test('a screen reader user hears a button called Send 3, and when it is off or b
   await rerender(<SendButton icon={star} loading />);
   await expectAccessibility('send', busy);
 });
+
+test('a screen reader user follows the progress of an upload on its busy button', async () => {
+  let report = (_percent: number) => {};
+
+  function Progress() {
+    const [percent, setPercent] = React.useState(0);
+    React.useEffect(() => {
+      report = setPercent;
+    }, []);
+    return `${percent}%`;
+  }
+
+  await render(
+    <Button.Root testID="upload" loading>
+      <Button.Label>
+        Uploading <Progress />
+      </Button.Label>
+    </Button.Root>
+  );
+  await expectAccessibility('upload', { name: 'Uploading 0%', busy: true });
+
+  report(45);
+  await expectAccessibility('upload', { name: 'Uploading 45%', busy: true });
+});

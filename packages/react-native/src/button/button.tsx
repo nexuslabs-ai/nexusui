@@ -1,5 +1,11 @@
 import * as React from 'react';
-import { Pressable, Text, type TextStyle, View } from 'react-native';
+import {
+  type HostInstance,
+  Pressable,
+  Text,
+  type TextStyle,
+  View,
+} from 'react-native';
 
 // Unlike `ViewProps` and `TextProps`, these include `ref`.
 type ViewProps = React.ComponentProps<typeof View>;
@@ -9,6 +15,7 @@ interface ButtonContextValue {
   loading: boolean;
   /** Root has an `icon`, so it shows alone. */
   iconOnly: boolean;
+  setName: (name: string) => void;
 }
 
 const ButtonContext = React.createContext<ButtonContextValue | null>(null);
@@ -17,37 +24,6 @@ function useButton(part: string) {
   const button = React.use(ButtonContext);
   if (!button) throw new Error(`Button.${part} must be inside Button.Root.`);
   return button;
-}
-
-interface WithChildren {
-  children?: React.ReactNode;
-}
-
-/** All the text in `node`, or nothing when a component in it decides its own text. */
-function plainText(node: React.ReactNode): string | undefined {
-  let text = '';
-  for (const child of React.Children.toArray(node)) {
-    if (!React.isValidElement<WithChildren>(child)) {
-      text += String(child);
-      continue;
-    }
-    if (child.type !== Text && child.type !== React.Fragment) return undefined;
-    const inner = plainText(child.props.children);
-    if (inner === undefined) return undefined;
-    text += inner;
-  }
-  return text;
-}
-
-/** What the Label part among `children` says. */
-function labelText(children: React.ReactNode): string | undefined {
-  for (const child of React.Children.toArray(children)) {
-    if (!React.isValidElement<WithChildren>(child)) continue;
-    const inner = child.props.children;
-    const text = child.type === Label ? plainText(inner) : labelText(inner);
-    if (text) return text;
-  }
-  return undefined;
 }
 
 interface RootProps extends Omit<
@@ -65,10 +41,7 @@ interface RootProps extends Omit<
   children?: React.ReactNode;
 }
 
-/**
- * The pressable element. It takes the Label's text as its name, because
- * Android names a busy view by its busy state alone.
- */
+/** The pressable element. */
 function Root({
   disabled = false,
   loading = false,
@@ -77,14 +50,16 @@ function Root({
   children,
   ...props
 }: RootProps) {
+  const [name, setName] = React.useState('');
   const iconOnly = Boolean(icon);
   const inactive = disabled || loading;
 
   return (
-    <ButtonContext value={{ loading, iconOnly }}>
+    <ButtonContext value={{ loading, iconOnly, setName }}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={labelText(children)}
+        // Android names a button by the text inside it, except while it is busy.
+        accessibilityLabel={loading ? name : undefined}
         aria-busy={loading}
         {...props}
         disabled={inactive}
@@ -135,9 +110,20 @@ function labelStyle({ loading, iconOnly }: ButtonContextValue) {
  * The button's text, and always its accessible name. With an `icon` it is a
  * hidden name; while loading it keeps its place but isn't shown.
  */
-function Label({ style, ...props }: TextProps) {
+function Label({ onTextLayout, style, ...props }: TextProps) {
   const button = useButton('Label');
-  return <Text {...props} style={[labelStyle(button), style]} />;
+  return (
+    <Text
+      {...props}
+      // Runs when the text changes, even if only a component inside it renders.
+      onTextLayout={(event) => {
+        const text = event.currentTarget as HostInstance;
+        button.setName(text.textContent);
+        onTextLayout?.(event);
+      }}
+      style={[labelStyle(button), style]}
+    />
+  );
 }
 
 /** Shows the action is in progress. Present only while loading, and hidden from assistive technology. */
