@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
 
 /** [iconOnly] means the root has an icon, so it shows alone. */
 private data class ButtonContext(val loading: Boolean, val iconOnly: Boolean)
@@ -90,11 +91,20 @@ fun ButtonEndIcon(modifier: Modifier = Modifier, content: @Composable () -> Unit
 /** Draws nothing. Screen readers still read it, but skip text at zero alpha. */
 private val undrawn = Modifier.drawWithContent {}
 
-/** Takes no space. Screen readers still read it, but skip text sized to zero. */
+/**
+ * Takes no space, and shrinks into the middle of the button. Screen readers still
+ * read it, but skip text sized to zero or covered by whatever is beside the button.
+ */
 private val noSpace =
     Modifier.layout { measurable, _ ->
         val placeable = measurable.measure(Constraints())
-        layout(0, 0) { placeable.place(0, 0) }
+        val side = 16.dp.toPx()
+        layout(0, 0) {
+            placeable.placeWithLayer(-placeable.width / 2, -placeable.height / 2) {
+                scaleX = minOf(1f, side / placeable.width)
+                scaleY = minOf(1f, side / placeable.height)
+            }
+        }
     }
 
 /**
