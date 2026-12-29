@@ -87,11 +87,11 @@ make verify       # the full gate: lint + format check + typecheck + tests
 
 The pre-commit hook already formats and `ui:`-lints staged files, so you rarely format by hand (`pnpm format` does a full-tree pass if you want one).
 
-`make verify` leaves out the React Native and SwiftUI tests, because they need Xcode and the Android SDK. CI runs them. After changing `@nexusui-so/react-native` or `Nexus`, [run them yourself](#running-tests).
+`make verify` leaves out the React Native, SwiftUI and Compose tests, because they need Xcode and the Android SDK. CI runs them. After changing `@nexusui-so/react-native`, `Nexus` or `so.nexusui:nexus`, [run them yourself](#running-tests).
 
 After changing `NexusUI`, run `packages/swiftui-ui/scripts/build.sh`. It builds both SwiftUI packages for every Apple platform, as CI does.
 
-CI doesn't build the Compose packages. After changing one, run `./gradlew assembleDebug` in `packages/compose-ui`, which builds the headless one too. It needs a JDK and the Android SDK (see [Prerequisites](#prerequisites)).
+After changing `nexus-ui`, run `./gradlew assembleDebug` in `packages/compose-ui`. It builds both Compose packages, as CI does.
 
 ## Make targets
 
@@ -146,6 +146,15 @@ TV, Apple Vision Pro and Apple Watch simulators, inside one empty app in
 - Put each suite inside `ScreenTests`, so that tests run one at a time.
 - Give a part a `Swatch` colour to check that it shows, and how wide it is.
 
+`so.nexusui:nexus` uses [Compose's own test library](https://developer.android.com/develop/ui/compose/testing),
+in `packages/compose/src/androidTest`. Its two files per component are `ButtonTest.kt`
+and `ButtonAccessibilityTest.kt`. They run on a phone and a tablet emulator, which
+Gradle creates, starts and stops, with no test app:
+
+- To run or debug a test in Android Studio, open `packages/compose`.
+- [`Screen.kt`](packages/compose/src/androidTest/kotlin/so/nexusui/Screen.kt) gives what a person sees, by `Swatch` colour, and what Android tells a screen reader. Don't check a name with Compose's own finders: they still list text that Android drops.
+- The first run downloads a system image and creates the emulators, so it takes a few minutes longer.
+
 Two kinds of unit test exist as well, both under the `unit` project:
 the NexusUI `cn` merge (`packages/react-ui/src/lib/utils.test.ts`) and the ESLint
 plugin's rules (`packages/eslint-plugin/__tests__`). Repo scripts and hooks have no tests of
@@ -156,7 +165,7 @@ What earns a test, and how to write one, is in
 
 ### Running tests
 
-`make verify` runs everything here except the React Native and SwiftUI tests, plus lint, format and typecheck. To run or debug tests directly:
+`make verify` runs everything here except the React Native, SwiftUI and Compose tests, plus lint, format and typecheck. To run or debug tests directly:
 
 | Command                          | What it does                                                                                |
 | -------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -167,6 +176,7 @@ What earns a test, and how to write one, is in
 | `pnpm test:react-native:android` | `@nexusui-so/react-native` on an Android emulator                                           |
 | `pnpm test:swiftui`              | `Nexus` on a Mac and on iPhone, iPad, Apple TV, Apple Vision Pro and Apple Watch simulators |
 | `pnpm test:swiftui mac`          | `Nexus` on a Mac only, in seconds; or name `iphone`, `ipad`, `tv`, `vision`, `watch`        |
+| `pnpm test:compose`              | `so.nexusui:nexus` on a phone and a tablet Android emulator                                 |
 | `pnpm test:storybook`            | every story's play function in a real browser                                               |
 | `pnpm test:storybook:ui`         | **debugger** — Vitest's interactive UI when a play function fails                           |
 

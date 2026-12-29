@@ -5,6 +5,8 @@ kotlin = "2.5.0"
 [libraries]
 compose-bom = { module = "androidx.compose:compose-bom", version = "2026.12.00" }
 compose-foundation = { module = "androidx.compose.foundation:foundation" }
+compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
+compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 
 [plugins]
 android-library = { id = "com.android.library", version.ref = "agp" }

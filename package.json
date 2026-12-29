@@ -15,6 +15,7 @@
     "test:react-native:ios": "pnpm --filter @nexusui-so/react-native test:ios",
     "test:react-native:android": "pnpm --filter @nexusui-so/react-native test:android",
     "test:swiftui": "packages/swiftui/scripts/test.sh",
+    "test:compose": "packages/compose/scripts/test.sh",
     "typecheck:dist": "pnpm --filter @nexusui-so/react-ui typecheck:dist",
     "test:storybook": "vitest run --project=storybook",
     "test:storybook:watch": "vitest --project=storybook",

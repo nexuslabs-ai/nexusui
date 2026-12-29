@@ -406,6 +406,40 @@ jobs:
         run: packages/swiftui/scripts/test.sh
 
   # ============================================
+  # Compose Package Jobs
+  # ============================================
+
+  test-compose:
+    name: Compose Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the styled components
+        run: ./gradlew assembleDebug
+        working-directory: packages/compose-ui
+
+      # The Android emulator needs hardware acceleration.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run tests on a phone and a tablet emulator
+        run: packages/compose/scripts/test.sh
+
+  # ============================================
   # Aggregator — the single required status check
   # ============================================
   # Runs unconditionally so a status always lands for branch protection. Anything
@@ -428,6 +462,7 @@ jobs:
       - test-react-native-ios
       - test-react-native-android
       - test-swiftui
+      - test-compose
       - build-storybook
       - bundle-size
     steps:
