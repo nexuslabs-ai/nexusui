@@ -88,15 +88,15 @@ extension ScreenTests {
       let screen = Screen(ProfileScreen(form: form))
       await expectSoon(idle) { screen.widths }
 
-      try screen.press("Save")
+      try await screen.press("Save")
       await expectSoon(saving) { screen.widths }
-      try screen.press("Save")
+      try await screen.press("Save")
 
       form.saving = false
       await expectSoon(idle) { screen.widths }
       #expect(form.timesSent == 1)
 
-      try screen.press("Save")
+      try await screen.press("Save")
       await expectSoon(2) { form.timesSent }
     }
 
@@ -120,18 +120,15 @@ extension ScreenTests {
 
       let screen = Screen(button())
       await expectSoon([on: 80]) { screen.widths }
+      try await screen.hold("Save") {
+        await expectSoon([pressed: 80]) { screen.widths }
+      }
 
       let disabled = Screen(button().disabled(true))
       await expectSoon([off: 80]) { disabled.widths }
 
       let loading = Screen(button(loading: true))
       await expectSoon([off: 80]) { loading.widths }
-
-      #if os(macOS)
-        try await screen.hold("Save") {
-          await expectSoon([pressed: 80]) { screen.widths }
-        }
-      #endif
     }
   }
 }

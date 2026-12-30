@@ -29,16 +29,11 @@
       content.layer!.render(in: context)
     }
 
-    func press(_ node: NSObject) {
-      sendMouse(.leftMouseDown, to: node)
-      sendMouse(.leftMouseUp, to: node)
-    }
-
-    func sendMouse(_ type: NSEvent.EventType, to node: NSObject) {
+    func send(isDown: Bool, to node: NSObject) async {
       let frame = node.value(forKey: "accessibilityFrame") as! CGRect
       let point = window.convertPoint(fromScreen: CGPoint(x: frame.midX, y: frame.midY))
       let event = NSEvent.mouseEvent(
-        with: type, location: point, modifierFlags: [],
+        with: isDown ? .leftMouseDown : .leftMouseUp, location: point, modifierFlags: [],
         timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
         context: nil, eventNumber: 0, clickCount: 1, pressure: 1)
       window.sendEvent(event!)

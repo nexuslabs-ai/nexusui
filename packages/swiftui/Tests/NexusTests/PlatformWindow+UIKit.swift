@@ -1,5 +1,6 @@
 #if !os(macOS)
   import SwiftUI
+  import Testing
 
   #if os(watchOS)
     @testable import TestApp
@@ -14,11 +15,7 @@
         AppScreen.shared.view = AnyView(placed.id(UUID()))
       }
 
-      private var window: NSObject {
-        let application = NSClassFromString("UIApplication") as! NSObject.Type
-        let shared = application.value(forKey: "sharedApplication") as! NSObject
-        return (shared.value(forKey: "windows") as! [NSObject])[0]
-      }
+      private var window: NSObject { (application.value(forKey: "windows") as! [NSObject])[0] }
 
       var nodes: [NSObject] { window.reachable }
 
@@ -50,24 +47,42 @@
   #endif
 
   extension PlatformWindow {
-    /// Presses the way VoiceOver does, because a test can't make a touch.
-    func press(_ node: NSObject) {
-      node.perform(NSSelectorFromString("accessibilityActivate"))
+    #if os(tvOS)
+      /// The remote presses whatever has focus, so this first gives focus to the window.
+      func send(isDown: Bool, to node: NSObject) async {
+        if isDown {
+          let focus = UIFocusSystem.focusSystem(for: window)!
+          focus.requestFocusUpdate(to: window)
+          focus.updateFocusIfNeeded()
+        }
+        InputEvent(selectIsDown: isDown).send(to: window, of: application)
+        await expectSoon(isDown) { isHeld(by: "_pressesEventForWindow:", "allPresses") }
+      }
+    #else
+      func send(isDown: Bool, to node: NSObject) async {
+        let frame = (node.value(forKey: "accessibilityFrame") as! NSValue).cgRectValue
+        let middle = CGPoint(x: frame.midX, y: frame.midY)
+        InputEvent(fingerAt: middle, isDown: isDown).send(to: window, of: application)
+        await expectSoon(isDown) { isHeld(by: "_touchesEventForWindow:", "allTouches") }
+      }
+    #endif
+
+    /// Whether the app has a finger or a remote button down. It handles each one a moment later.
+    private func isHeld(by event: String, _ contacts: String) -> Bool {
+      let event = application.perform(NSSelectorFromString(event), with: window)
+      let current = event?.takeUnretainedValue() as? NSObject
+      return (current?.value(forKey: contacts) as? NSSet)?.count ?? 0 > 0
     }
   }
 
-  /// SwiftUI describes a view to assistive technology only while this is on, and
-  /// Apple has no public way to turn it on.
+  // A Watch has all of UIKit, but its SDK doesn't declare it, so the app and its elements are
+  // read by key.
   @MainActor
-  private let turnOnAccessibility: Void = {
-    let library = dlopen("/usr/lib/libAccessibility.dylib", RTLD_NOW)
-    guard let function = dlsym(library, "_AXSSetAutomationEnabled") else {
-      fatalError("This version of the system has no _AXSSetAutomationEnabled.")
-    }
-    unsafeBitCast(function, to: (@convention(c) (Int32) -> Void).self)(1)
-  }()
+  private var application: NSObject {
+    let application = NSClassFromString("UIApplication") as! NSObject.Type
+    return application.value(forKey: "sharedApplication") as! NSObject
+  }
 
-  // A Watch has all of UIKit, but its SDK doesn't declare it, so elements are read by key.
   extension NSObject {
     var element: Element {
       let traits = AccessibilityTraits(

@@ -141,7 +141,7 @@ TV, Apple Vision Pro and Apple Watch simulators, inside one empty app in
 `packages/swiftui/Tests/App`:
 
 - To run or debug a test in Xcode, open `packages/swiftui/Tests/App/TestApp.xcodeproj`.
-- [`Screen`](packages/swiftui/Tests/NexusTests/Screen.swift) shows a view on a real screen, presses it, and gives what a person sees and what assistive technology is told. If platforms do the same thing in different ways, `Screen` hides the difference.
+- [`Screen`](packages/swiftui/Tests/NexusTests/Screen.swift) shows a view on a real screen, presses it with the device's own input (a mouse, a finger or the Apple TV remote), and gives what a person sees and what assistive technology is told. Press a button while its view is the one showing: a finger can't reach what another view covers. If platforms do the same thing in different ways, `Screen` hides the difference.
 - A test runs on every platform. Only behaviour that some platforms don't have goes in a file of its own, such as `DialogTests+Mac.swift`, inside `#if os(macOS)`.
 - Put each suite inside `ScreenTests`, so that tests run one at a time.
 - Give a part a `Swatch` colour to check that it shows, and how wide it is.

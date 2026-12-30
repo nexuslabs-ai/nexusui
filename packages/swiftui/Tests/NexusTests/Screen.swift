@@ -2,7 +2,7 @@ import SwiftUI
 import Testing
 
 /// Holds every suite that uses a `Screen`. They run one at a time, because there is
-/// only one mouse.
+/// only one mouse or finger.
 @Suite(.serialized)
 enum ScreenTests {}
 
@@ -76,19 +76,18 @@ final class Screen {
     return columns.mapValues(\.count)
   }
 
-  func press(_ name: String) throws {
-    window.press(try node(named: name))
+  /// Presses with what the device has: a mouse, a finger or a remote.
+  func press(_ name: String) async throws {
+    try await hold(name) {}
   }
 
-  #if os(macOS)
-    /// Keeps the mouse button down until `check` is done.
-    func hold(_ name: String, check: () async -> Void) async throws {
-      let node = try node(named: name)
-      window.sendMouse(.leftMouseDown, to: node)
-      await check()
-      window.sendMouse(.leftMouseUp, to: node)
-    }
-  #endif
+  /// Presses, and lets go when `check` is done.
+  func hold(_ name: String, check: () async -> Void) async throws {
+    let node = try node(named: name)
+    await window.send(isDown: true, to: node)
+    await check()
+    await window.send(isDown: false, to: node)
+  }
 
   private func node(named name: String) throws -> NSObject {
     try #require(
